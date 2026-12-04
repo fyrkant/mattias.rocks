@@ -1,4 +1,5 @@
 posts/*.draft.md
 .claude/
 .agents/
-CLAUDE.mdREADME.md
+CLAUDE.md
+README.md
