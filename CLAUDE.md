@@ -10,13 +10,19 @@ Eleventy 3 blog deployed to Cloudflare Workers (assets-only) via Alchemy v2 (`al
 
 ## Deploys
 
-Push to `main` → `.github/workflows/deploy.yml` runs `npm run check` then `alchemy deploy --stage prod` (GitHub environment `production`). There are no per-PR preview deploys.
+- Push to `main` → `.github/workflows/deploy.yml`: `npm run check`, then `alchemy deploy --stage prod` (GitHub environment `production`).
+- PRs → `.github/workflows/preview.yml`: stage `pr-<n>` deploys a Cloudflare Worker Preview of the prod Worker (sample posts visible), URL `https://pr-<n>-mattias-rocks.<subdomain>.workers.dev`, shown as the `preview` environment deployment on the PR. Closing the PR destroys it.
 
-After pushing to `main`, check the deploy run:
+## After every git push
+
+Fetch the run and preview URL for the pushed commit and share it with the user:
 
 ```bash
-gh api "repos/fyrkant/mattias.rocks/actions/runs?branch=main&per_page=1" \
-  --jq '.workflow_runs[0] | "\(.name) \(.status) \(.conclusion) \(.html_url)"'
+BRANCH=$(git branch --show-current)
+gh api "repos/fyrkant/mattias.rocks/actions/runs?branch=${BRANCH}&per_page=3" \
+  --jq '.workflow_runs[] | "\(.name) \(.status) \(.conclusion) \(.html_url)"'
+gh api "repos/fyrkant/mattias.rocks/deployments?environment=preview&ref=${BRANCH}&per_page=1" --jq '.[0].id' \
+  | xargs -I{} gh api "repos/fyrkant/mattias.rocks/deployments/{}/statuses" --jq '.[0] | "\(.state) \(.environment_url)"'
 ```
 
 Never run `alchemy deploy`/`destroy` against `prod` from a session without the user's explicit OK.
