@@ -15,9 +15,9 @@ const hashPath = async (path) => {
 };
 
 module.exports = async function (eleventyConfig) {
-  // Hide test posts in production (Alchemy prod stage runs `npm run build:prod`;
-  // CONTEXT covers Netlify until it's retired). Show them elsewhere and locally.
-  if (process.env.ELEVENTY_ENV === 'production' || process.env.CONTEXT === 'production') {
+  // Hide test posts in production (prod stage runs `npm run build:prod`);
+  // show them on PR previews and locally
+  if (process.env.ELEVENTY_ENV === 'production') {
     eleventyConfig.ignores.add('sample-posts/');
   }
 
