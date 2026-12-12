@@ -24,7 +24,10 @@ export default Alchemy.Stack(
       // prod gets a stable name and the custom domain; other stages keep
       // Alchemy's generated names so they never collide
       name: isProd ? PROD_WORKER : undefined,
-      domain: isProd ? PROD_DOMAIN : undefined,
+      // www 301s to the apex (zone redirect rule, never hits the Worker)
+      domain: isProd
+        ? { name: PROD_DOMAIN, redirects: [`www.${PROD_DOMAIN}`] }
+        : undefined,
       // build:prod hides sample-posts/ (see .eleventy.js)
       command: isProd ? "npm run build:prod" : "npm run build",
       outdir: "_site",
