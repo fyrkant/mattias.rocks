@@ -8,14 +8,16 @@ const readFile = promisify(fs.readFile);
 dayjs.extend(advancedFormat);
 
 const hashPath = async (path) => {
-  const file = await readFile(`_site${path}`, { encoding: 'utf-8' });
+  // Hash the source file, not _site: passthrough copy may not have run yet
+  const file = await readFile(`.${path}`);
   const hash = crypto.createHash('sha512').update(file).digest('hex');
-  return `${path}?hash=${hash.substr(0, 10)}`;
+  return `${path}?hash=${hash.slice(0, 10)}`;
 };
 
 module.exports = async function (eleventyConfig) {
-  // Hide test posts on production; show them on branch/preview deploys and locally
-  if (process.env.CONTEXT === 'production') {
+  // Hide test posts in production (Alchemy prod stage runs `npm run build:prod`;
+  // CONTEXT covers Netlify until it's retired). Show them elsewhere and locally.
+  if (process.env.ELEVENTY_ENV === 'production' || process.env.CONTEXT === 'production') {
     eleventyConfig.ignores.add('sample-posts/');
   }
 
