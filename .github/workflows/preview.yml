@@ -43,7 +43,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_MESSAGE: PR #${{ github.event.pull_request.number }}
+          PREVIEW_MESSAGE: "PR #${{ github.event.pull_request.number }}"
         run: |
           npx alchemy deploy --stage "$STAGE" --no-input --yes 2>&1 | tee deploy.log
           url=$(grep -oE "https://[a-z0-9.-]+\.workers\.dev" deploy.log | tail -1)
