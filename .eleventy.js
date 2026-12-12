@@ -8,7 +8,8 @@ const readFile = promisify(fs.readFile);
 dayjs.extend(advancedFormat);
 
 const hashPath = async (path) => {
-  const file = await readFile(`_site${path}`, { encoding: 'utf-8' });
+  // Hash the source file, not _site: passthrough copy may not have run yet
+  const file = await readFile(`.${path}`);
   const hash = crypto.createHash('sha512').update(file).digest('hex');
   return `${path}?hash=${hash.substr(0, 10)}`;
 };
