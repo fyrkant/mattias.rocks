@@ -11,7 +11,7 @@ const hashPath = async (path) => {
   // Hash the source file, not _site: passthrough copy may not have run yet
   const file = await readFile(`.${path}`);
   const hash = crypto.createHash('sha512').update(file).digest('hex');
-  return `${path}?hash=${hash.substr(0, 10)}`;
+  return `${path}?hash=${hash.slice(0, 10)}`;
 };
 
 module.exports = async function (eleventyConfig) {
